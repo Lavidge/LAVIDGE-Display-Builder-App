@@ -1,0 +1,6 @@
+{
+  "name": "lavidge-display-ads",
+  "private": true,
+  "description": "LAVIDGE HTML5 display ads toolkit",
+  "dependencies": { "gsap": "3.15.1" }
+}

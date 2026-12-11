@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display Ad Builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@100,400;100,600;100,700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside class="side" id="side" aria-label="Display Ad Builder">
+  <div class="side-top">
+    <div class="brand">LAVIDGE<span>Display Ad Builder</span></div>
+    <button type="button" class="icon-btn" id="side-toggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+  </div>
+  <nav id="nav" class="nav" aria-label="Stages"></nav>
+  <div id="project" class="side-proj"></div>
+  <div class="side-foot">
+    <a class="nav-row" href="https://claude.ai/artifact/7agBU4Kb8bxt2mjciSxj2n" title="Help guide"><svg class="ic" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M8 8.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.3"/><circle cx="10" cy="13.9" r=".4"/></svg><span class="lbl">Help guide</span></a>
+    <div class="who" id="who" hidden><span class="avatar" id="who-i"></span><span class="who-txt"><span id="who-n"></span><span class="soft">Lavidge</span></span></div>
+  </div>
+</aside>
+<div class="shell">
+<main id="app"><p class="muted" style="padding:40px">Loading…</p></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

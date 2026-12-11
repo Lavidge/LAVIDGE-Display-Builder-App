@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a review desk. Round and set tabs up top with progress, then one card per ad with its own
+   decision and thread, timing tables at the foot. Status is carried by a colored edge on each card. */
+:root {
+  --ink: #17191e; --muted: #5f6670; --paper: #eef0f2; --card: #ffffff; --line: #d8dce1; --accent: #2456c8; --accent-ink: #fff;
+  --ok: #1f7a43; --ok-bg: #e3f3e8; --warn: #9a5b00; --warn-bg: #fff2d9; --pend: #8a9099;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink: #e7eaef; --muted: #9aa2ad; --paper: #0f1216; --card: #181c22; --line: #2b313a; --accent: #6d95ff; --accent-ink: #0b1020;
+  --ok: #7fd39c; --ok-bg: #15301f; --warn: #f2c56f; --warn-bg: #37290f; --pend: #79818c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --ink: #e7eaef; --muted: #9aa2ad; --paper: #0f1216; --card: #181c22; --line: #2b313a; --accent: #6d95ff; --accent-ink: #0b1020;
+  --ok: #7fd39c; --ok-bg: #15301f; --warn: #f2c56f; --warn-bg: #37290f; --pend: #79818c; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font-body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 18px; }
+h1 { margin: 0; font-size: 22px; line-height: 1.2; text-wrap: balance; }
+h2 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.top { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.row.between { justify-content: space-between; }
+.muted { color: var(--muted); font-size: 13px; }
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { font: 600 13px var(--font-body); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.progress { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { font: 500 12px/1.7 var(--font-mono); padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.pill.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.changes { margin: 0; padding-left: 18px; font-size: 14px; }
+.notice { padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+.notice[hidden] { display: none; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--pend); border-radius: 10px; padding: 14px; display: grid; gap: 10px; max-width: 100%; }
+.card.approved { border-left-color: var(--ok); }
+.card.changes { border-left-color: var(--warn); }
+.card header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card header strong { font-size: 15px; }
+.file { font: 12px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.stage { overflow-x: auto; max-width: 100%; }
+iframe { border: 0; display: block; background: #fff; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button.btn { font: 600 13px var(--font-body); padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button.btn:disabled { opacity: .5; cursor: default; }
+button.btn.approve[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+button.btn.change[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: #fff; }
+button.btn:focus-visible, textarea:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.who { font-size: 12px; color: var(--muted); }
+.thread { display: grid; gap: 6px; max-width: 520px; }
+.c { font-size: 14px; border-top: 1px solid var(--line); padding-top: 6px; }
+.c .by { font-size: 12px; color: var(--muted); }
+.compose { display: flex; gap: 8px; align-items: flex-start; max-width: 520px; }
+textarea { flex: 1; min-height: 38px; resize: vertical; font: 14px var(--font-body); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.t { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tables { display: grid; gap: 18px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="top" aria-label="Review">
+    <div class="row between">
+      <h1 id="title"></h1>
+      <span class="muted" id="who"></span>
+    </div>
+    <div class="row">
+      <span class="muted">Round</span><span class="tabs" id="rounds" role="group" aria-label="Round"></span>
+      <span class="muted" id="setLabel" hidden>Set</span><span class="tabs" id="sets" role="group" aria-label="Set"></span>
+    </div>
+    <div class="row between">
+      <div class="progress" id="progress"></div>
+      <span class="muted" id="roundMeta"></span>
+    </div>
+    <ul class="changes" id="changes"></ul>
+    <div class="notice" id="notice" hidden></div>
+  </section>
+  <section class="grid" id="grid" aria-label="Ads"></section>
+  <section class="tables" id="tables" aria-label="Timing"></section>
+</div>
+<script type="application/json" id="data">/*__DATA__*/null</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  var rounds = DATA.rounds.slice().sort(function (a, b) { return a.version < b.version ? -1 : 1; });
+  var cur = { r: rounds[rounds.length - 1].version, set: null };
+  var db = null, user = null, me = null, status = {}, comments = [], unsub = [], names = {};
+  $("title").textContent = DATA.meta.title;
+
+  function round() { return rounds.find(function (x) { return x.version === cur.r; }); }
+  function notice(t) { $("notice").hidden = !t; $("notice").textContent = t || ""; }
+  function key(set, size) { return set + "~" + size; }
+  function fmtTime(iso) { try { return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+
+  function renderTabs() {
+    var rt = $("rounds"); rt.textContent = "";
+    rounds.forEach(function (r) { var b = el("button", null, r.version); b.type = "button"; b.setAttribute("aria-pressed", String(r.version === cur.r));
+      b.onclick = function () { cur.r = r.version; cur.set = null; subscribe(); render(); }; rt.appendChild(b); });
+    var R = round(), sets = Object.keys(R.sets);
+    if (!cur.set || sets.indexOf(cur.set) < 0) cur.set = sets[0];
+    var st = $("sets"); st.textContent = ""; $("setLabel").hidden = sets.length < 2;
+    if (sets.length > 1) sets.forEach(function (s) { var b = el("button", null, s); b.type = "button"; b.setAttribute("aria-pressed", String(s === cur.set));
+      b.onclick = function () { cur.set = s; render(); }; st.appendChild(b); });
+  }
+
+  function render() {
+    renderTabs();
+    var R = round(), S = R.sets[cur.set];
+    $("roundMeta").textContent = R.date + " · " + R.networks.join(", ") + " · click-through " + S.clickUrl;
+    var ch = $("changes"); ch.textContent = ""; (R.changes || []).forEach(function (c) { ch.appendChild(el("li", null, c)); });
+    // progress across every set in the round
+    var all = [], ok = 0, chg = 0;
+    Object.keys(R.sets).forEach(function (s) { R.sets[s].items.forEach(function (it) { all.push(key(s, it.size)); }); });
+    all.forEach(function (k) { var st = status[k] && status[k].state; if (st === "approved") ok++; else if (st === "changes") chg++; });
+    var pr = $("progress"); pr.textContent = "";
+    pr.appendChild(el("span", "pill" + (ok === all.length ? " ok" : ""), ok + " of " + all.length + " approved"));
+    if (chg) pr.appendChild(el("span", "pill warn", chg + " need changes"));
+    pr.appendChild(el("span", "pill", comments.length + " comment" + (comments.length === 1 ? "" : "s")));
+    var grid = $("grid"); grid.textContent = "";
+    S.items.forEach(function (it) { grid.appendChild(card(it)); });
+    tables(R);
+    resolveNames();
+  }
+
+  function card(it) {
+    var k = key(cur.set, it.size), st = status[k] || {}, state = st.state || "pending";
+    var c = el("article", "card " + state); c.setAttribute("aria-label", it.size);
+    var hd = el("header"); var left = el("div"); left.appendChild(el("strong", null, it.size)); left.appendChild(el("div", "file", it.file));
+    hd.appendChild(left);
+    var pill = el("span", "pill" + (state === "approved" ? " ok" : state === "changes" ? " warn" : ""), state === "approved" ? "Approved" : state === "changes" ? "Changes requested" : "Pending");
+    hd.appendChild(pill); c.appendChild(hd);
+    var stage = el("div", "stage"); var fr = document.createElement("iframe");
+    fr.width = it.w; fr.height = it.h; fr.setAttribute("scrolling", "no"); fr.setAttribute("sandbox", "allow-scripts"); fr.title = it.size + " ad"; fr.srcdoc = it.html;
+    stage.appendChild(fr); c.appendChild(stage);
+    var meta = el("div", "meta");
+    var rp = el("button", "btn", "Replay"); rp.type = "button"; rp.onclick = function () { fr.srcdoc = it.html; }; meta.appendChild(rp);
+    if (it.kb != null) meta.appendChild(el("span", "pill", it.kb + " KB"));
+    if (it.seconds) meta.appendChild(el("span", "pill", Number(it.seconds).toFixed(1) + " s"));
+    meta.appendChild(el("span", "pill" + (it.qa === "pass" ? " ok" : it.qa === "fail" ? " warn" : ""), "QA " + it.qa));
+    c.appendChild(meta);
+    var act = el("div", "actions");
+    var ap = el("button", "btn approve", "Approve"), cg = el("button", "btn change", "Request changes");
+    ap.type = cg.type = "button"; ap.setAttribute("aria-pressed", String(state === "approved")); cg.setAttribute("aria-pressed", String(state === "changes"));
+    ap.disabled = cg.disabled = !db;
+    ap.onclick = function () { setState(k, state === "approved" ? "pending" : "approved"); };
+    cg.onclick = function () { setState(k, state === "changes" ? "pending" : "changes"); if (state !== "changes") setTimeout(function () { var t = c.querySelector("textarea"); if (t) t.focus(); }, 50); };
+    act.appendChild(ap); act.appendChild(cg);
+    if (st.by) { var w = el("span", "who"); w.dataset.uid = st.by; w.dataset.prefix = (state === "approved" ? "Approved" : state === "changes" ? "Changes requested" : "Reset") + " by "; w.dataset.suffix = " · " + fmtTime(st.at); act.appendChild(w); }
+    c.appendChild(act);
+    var th = el("div", "thread");
+    comments.filter(function (m) { return m.key === k; }).forEach(function (m) {
+      var d = el("div", "c"); var by = el("div", "by"); by.dataset.uid = m.by; by.dataset.prefix = ""; by.dataset.suffix = " · " + fmtTime(m.at);
+      d.appendChild(by); d.appendChild(el("div", null, m.text)); th.appendChild(d); });
+    c.appendChild(th);
+    var cp = el("div", "compose"); var ta = el("textarea"); ta.placeholder = "Comment on " + it.size + "…"; ta.setAttribute("aria-label", "Comment on " + it.size); ta.disabled = !db;
+    var post = el("button", "btn", "Post"); post.type = "button"; post.disabled = !db;
+    post.onclick = function () { var t = ta.value.trim(); if (!t) return; post.disabled = true;
+      db.collection("rounds/" + cur.r + "/comments").add({ key: k, text: t.slice(0, 2000), by: me && me.id, at: new Date().toISOString() })
+        .then(function () { ta.value = ""; post.disabled = false; }, function (e) { post.disabled = false; writeError(e); }); };
+    cp.appendChild(ta); cp.appendChild(post); c.appendChild(cp);
+    return c;
+  }
+
+  function tables(R) {
+    var box = $("tables"); box.textContent = "";
+    Object.keys(R.timing || {}).forEach(function (name) {
+      var T = R.timing[name]; var p = el("div", "panel");
+      p.appendChild(el("h2", null, "Timing: " + name + " (" + T.sizes.join(", ") + ")"));
+      if (T.description) p.appendChild(el("p", "muted", T.description));
+      var tb = el("table"); var head = el("tr"); ["Time", "Element", "Motion", "Notes"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+      tb.appendChild(head);
+      T.rows.forEach(function (r) { var tr = el("tr"); tr.appendChild(el("td", "t", Number(r[0]).toFixed(2) + "s"));
+        [1, 2, 3].forEach(function (i) { tr.appendChild(el("td", null, r[i])); }); tb.appendChild(tr); });
+      p.appendChild(tb); box.appendChild(p);
+    });
+  }
+
+  function resolveNames() {
+    if (!user) return;
+    var nodes = document.querySelectorAll("[data-uid]"), ids = [];
+    nodes.forEach(function (n) { if (n.dataset.uid && ids.indexOf(n.dataset.uid) < 0) ids.push(n.dataset.uid); });
+    if (!ids.length) return;
+    user.profiles(ids).then(function (ps) {
+      nodes.forEach(function (n) { var p = ps[n.dataset.uid]; n.textContent = n.dataset.prefix + ((p && p.name) || "Someone") + n.dataset.suffix; });
+    });
+  }
+
+  function writeError(e) {
+    notice(e && e.code === "invalid_argument" ? "You can view this review but not record decisions. Ask the page owner for Contributor access."
+      : "Couldn't save just now. Check your connection and try again.");
+  }
+  function setState(k, state) {
+    if (!db) return;
+    db.doc("rounds/" + cur.r + "/status/" + k).set({ state: state, by: me && me.id, at: new Date().toISOString() }).catch(writeError);
+  }
+
+  function subscribe() {
+    unsub.forEach(function (u) { try { u(); } catch (e) {} }); unsub = []; status = {}; comments = [];
+    if (!db) return;
+    var r = cur.r, timer = setTimeout(function () { notice("Decisions and comments can't be reached yet."); }, 10000);
+    unsub.push(db.collection("rounds/" + r + "/status").onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); notice(""); }
+      status = {}; snap.docs.forEach(function (d) { status[d.id] = d.data(); }); render();
+    }, function () { clearTimeout(timer); notice("Decisions stopped updating. Reload the page to reconnect."); }));
+    unsub.push(db.collection("rounds/" + r + "/comments").orderBy("at").onSnapshot(function (snap) {
+      comments = snap.docs.map(function (d) { return d.data(); }); render();
+    }, function () {}));
+  }
+
+  render();
+  if (window.claude && window.claude.use) {
+    window.claude.use("user").then(function (u) { user = u; if (!u) return;
+      u.me().then(function (m) { me = m; $("who").textContent = m.name ? "Reviewing as " + m.name : ""; render(); }); });
+    window.claude.use("db").then(function (d) { db = d;
+      if (!db) { notice("Approvals aren't available in this view. You can still play every ad."); return; }
+      subscribe(); render(); }, function () {});
+  } else {
+    notice("Approvals aren't available in this view. You can still play every ad.");
+  }
+})();
+</script>
+</body>
+</html>
