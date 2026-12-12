@@ -1,0 +1,11 @@
+{
+  "_note": "Capabilities the published artifact declares (read 2026-12-11). Declare the same when you publish the app as a new artifact.",
+  "contract": "0.2.100",
+  "capabilities": {
+    "assets": {},
+    "comments": {},
+    "db": {"rules": [{"path": "", "read": "view", "write": "interact"}]},
+    "downloads": {},
+    "user": {"scopes": ["profile"]}
+  }
+}

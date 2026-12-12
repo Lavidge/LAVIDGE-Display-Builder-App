@@ -1,0 +1,4 @@
+{
+  "_note": "Write this as the document config/app in the app's database. chatUrl is the Claude chat that works the app's requests (see docs/SETUP.md).",
+  "chatUrl": "YOUR_WORKER_CHAT_URL"
+}
