@@ -32,6 +32,7 @@ Claude does the work with the scripts in this folder, following `app/PLAYBOOK.md
 | `tests/figma-sync/` | A real Figma snapshot used to test the sync |
 | `tools/frames.py`, `tools/compare.py` | QA helpers: key-frame contact sheets, pixel comparison of two builds |
 | `review-template.html` | Client approval page used by `adkit.py review` |
+| `SKILL.md` | Claude skill entry point: when to use the toolkit, the request loop, ground rules |
 | `ROADMAP.md` | What's built, what's next |
 
 ## Restoring and sharing the app
